@@ -35,7 +35,8 @@
 }
 
 /* ─── Controls row ─────────────────────────────────────────────── */
-.controls {
+.controls,
+.buttonGroup {
   display: flex;
   gap: 10px;
   align-items: center;

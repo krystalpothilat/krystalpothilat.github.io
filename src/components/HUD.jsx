@@ -15,6 +15,7 @@ export default function HUD({
   mode,
   onSwitchToInteractive,
   onSwitchToNonInteractive,
+  onShowInstructions,
 }) {
   const [showMenu, setShowMenu] = useState(false);
   const section = SECTIONS[currentSection];
@@ -34,7 +35,12 @@ export default function HUD({
             {pct === 100 ? "Puzzle Complete!" : `${pct}% solved`}
           </div>
 
-          <div className={styles.modeSwitch} role="group" aria-label="Mode">
+          <div
+            className={styles.modeSwitch}
+            role="group"
+            aria-label="Mode"
+            data-tour="modes"
+          >
             <button
               onClick={onSwitchToInteractive}
               disabled={mode === "interactive"}
@@ -53,52 +59,64 @@ export default function HUD({
             </button>
           </div>
 
-          <button
-            onClick={isZoomedOut ? () => onNavigate(currentSection) : onZoomOut}
-            className={styles.button}
-            title={isZoomedOut ? "Zoom back in" : "See full puzzle"}
-          >
-            {isZoomedOut ? "Zoom In" : "Full Puzzle"}
-          </button>
-          <button
-            onClick={() => setShowLabels((prev) => !prev)}
-            className={styles.button}
-            title="Toggle labels"
-          >
-            {showLabels ? "Hide Labels" : "Show Labels"}
-          </button>
-          <button
-            onClick={onReset}
-            className={`${styles.button} ${styles.danger}`}
-            title="Scatter the pieces and start over"
-          >
-            Reset
-          </button>
-
-          <div className={styles.menuContainer}>
+          <div className={styles.buttonGroup} data-tour="buttons">
             <button
-              onClick={() => setShowMenu((v) => !v)}
+              onClick={
+                isZoomedOut ? () => onNavigate(currentSection) : onZoomOut
+              }
               className={styles.button}
-              aria-expanded={showMenu}
+              title={isZoomedOut ? "Zoom back in" : "See full puzzle"}
             >
-              Sections ▾
+              {isZoomedOut ? "Zoom In" : "Full Puzzle"}
             </button>
-            {showMenu && (
-              <div className={styles.menuDropdown}>
-                {Object.values(SECTIONS).map((s) => (
-                  <MenuItem
-                    key={s.sectionId}
-                    label={s.label}
-                    done={completedSections.has(s.sectionId)}
-                    onClick={() => {
-                      onNavigate(s.sectionId);
-                      setShowMenu(false);
-                    }}
-                  />
-                ))}
-              </div>
-            )}
+            <button
+              onClick={() => setShowLabels((prev) => !prev)}
+              className={styles.button}
+              title="Toggle labels"
+            >
+              {showLabels ? "Hide Labels" : "Show Labels"}
+            </button>
+            <button
+              onClick={onReset}
+              className={`${styles.button} ${styles.danger}`}
+              title="Scatter the pieces and start over"
+            >
+              Reset
+            </button>
+
+            <div className={styles.menuContainer}>
+              <button
+                onClick={() => setShowMenu((v) => !v)}
+                className={styles.button}
+                aria-expanded={showMenu}
+              >
+                Sections ▾
+              </button>
+              {showMenu && (
+                <div className={styles.menuDropdown}>
+                  {Object.values(SECTIONS).map((s) => (
+                    <MenuItem
+                      key={s.sectionId}
+                      label={s.label}
+                      done={completedSections.has(s.sectionId)}
+                      onClick={() => {
+                        onNavigate(s.sectionId);
+                        setShowMenu(false);
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
+
+          <button
+            onClick={onShowInstructions}
+            className={styles.button}
+            data-tour="instructions"
+          >
+            Instructions
+          </button>
         </div>
       </div>
 

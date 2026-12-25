@@ -89,6 +89,12 @@ export default function PuzzlePiece({
 
   const isFocused = focusedPieceId === id;
   const isMe = type === "me";
+  // Pieces the instructions can point at
+  const tourTarget = isMe
+    ? "me"
+    : isMovable && isInActiveSection && !isImportant
+      ? "loose"
+      : undefined;
   const isLockedMe = isMe && locked;
 
   const zIndex = isDragging
@@ -196,6 +202,7 @@ export default function PuzzlePiece({
     <div
       className={`${styles.piece} ${isClickable ? styles.clickable : ""}`}
       data-kind={getKind(type)}
+      data-tour={tourTarget}
       role={isClickable ? "button" : undefined}
       tabIndex={isClickable && !isZoomedOut ? 0 : undefined}
       onKeyDown={isClickable ? handleKeyDown : undefined}

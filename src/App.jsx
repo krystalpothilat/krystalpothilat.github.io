@@ -8,6 +8,7 @@ import { SECTIONS, SECTION_TEMPLATES } from "./data/puzzleData.js";
 import { getSectionLayout } from "./puzzle/puzzleLayout.js";
 import "./styles/App.module.css";
 import DetailOverlay from "./components/overlays/DetailOverlay.jsx";
+import Instructions from "./components/overlays/Instructions.jsx";
 import OverlayManager from "./components/OverlayManager.jsx";
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
   const [overlay, setOverlay] = useState(null);
   const [achievement, setAchievement] = useState(null);
   const [showLabels, setShowLabels] = useState(true);
+  const [showInstructions, setShowInstructions] = useState(true);
 
   const prevCompleted = useRef(new Set());
 
@@ -93,34 +95,48 @@ export default function App() {
     [viewport],
   );
 
+  const closeInstructions = useCallback(() => setShowInstructions(false), []);
+
+  // The tour points at labelled pieces on the home section, so start there
+  const openInstructions = () => {
+    viewport.navigateTo("home");
+    setShowLabels(true);
+    setShowInstructions(true);
+  };
+
   return (
     <div className="app-container">
-      <PuzzleBoard
-        pieces={pieces}
-        showLabels={showLabels}
-        dragging={dragging}
-        startDrag={startDrag}
-        moveDrag={moveDrag}
-        endDrag={endDrag}
-        viewport={viewport}
-        onPieceClick={handlePieceClick}
-        completedSections={completedSections}
-        mode={mode}
-      />
-      <HUD
-        currentSection={viewport.currentSection}
-        isZoomedOut={viewport.isZoomedOut}
-        onZoomOut={viewport.zoomOut}
-        onNavigate={viewport.navigateTo}
-        totalCompletion={totalCompletion}
-        completedSections={completedSections}
-        onReset={resetPuzzle}
-        showLabels={showLabels}
-        setShowLabels={setShowLabels}
-        mode={mode}
-        onSwitchToInteractive={switchToInteractive}
-        onSwitchToNonInteractive={switchToNonInteractive}
-      />
+      {/* React 18 only passes `inert` through as a string */}
+      <div inert={showInstructions ? "" : undefined}>
+        <PuzzleBoard
+          pieces={pieces}
+          showLabels={showLabels}
+          dragging={dragging}
+          startDrag={startDrag}
+          moveDrag={moveDrag}
+          endDrag={endDrag}
+          viewport={viewport}
+          onPieceClick={handlePieceClick}
+          completedSections={completedSections}
+          mode={mode}
+        />
+        <HUD
+          currentSection={viewport.currentSection}
+          isZoomedOut={viewport.isZoomedOut}
+          onZoomOut={viewport.zoomOut}
+          onNavigate={viewport.navigateTo}
+          totalCompletion={totalCompletion}
+          completedSections={completedSections}
+          onReset={resetPuzzle}
+          showLabels={showLabels}
+          setShowLabels={setShowLabels}
+          mode={mode}
+          onSwitchToInteractive={switchToInteractive}
+          onSwitchToNonInteractive={switchToNonInteractive}
+          onShowInstructions={openInstructions}
+        />
+      </div>
+      {showInstructions && <Instructions onClose={closeInstructions} />}
       <OverlayManager overlay={overlay} setOverlay={setOverlay} />
       {achievement && (
         <SectionComplete
