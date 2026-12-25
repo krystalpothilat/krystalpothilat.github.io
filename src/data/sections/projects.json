@@ -8,6 +8,13 @@
     },
     {
       "type": "project",
+      "label": "LeetCode Daily Tracker",
+      "sublabel": "Chrome Extension",
+      "status": "ready",
+      "detailsId": "proj_leetcode_tracker"
+    },
+    {
+      "type": "project",
       "label": "Movie Bucketlist",
       "sublabel": "React · Vite",
       "status": "ready",
@@ -21,18 +28,26 @@
       "detailsId": "proj_bingo_widget"
     },
     {
-      "type": "project",
-      "label": "DevClimb",
-      "sublabel": "",
-      "status": "coming_soon"
-    },
-    {
       "type": "nav",
       "label": "← Home",
       "linksTo": "home"
     }
   ],
   "details": {
+    "proj_leetcode_tracker": {
+      "title": "LeetCode Daily Tracker",
+      "company": "Personal Project",
+      "links": {
+        "github": "https://github.com/krystalpothilat/leetcode-streak-chrome-extension"
+      },
+      "description": "A Chrome extension that turns LeetCode activity into a daily streak, showing accepted solutions on a monthly calendar with no manual logging",
+      "bullets": [
+        "Built a content script that detects new submissions as they happen using PerformanceObserver, then saves only the accepted ones",
+        "Synced recent solves from LeetCode's GraphQL endpoint using only a username, so the extension never asks for a password",
+        "Developed a React popup with a monthly calendar, current streak, and daily status, with all data kept locally in chrome.storage"
+      ],
+      "tags": ["React", "JavaScript", "GraphQL", "Chrome APIs"]
+    },
     "proj_movie_bucketlist": {
       "title": "Movie Bucketlist",
       "company": "Personal Project",
