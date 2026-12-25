@@ -4,6 +4,7 @@ import {
   clampToSection,
   getTotalCompletion,
 } from "../puzzle/puzzleUtils.js";
+import { resetPieceLayout } from "../puzzle/puzzleLayout.js";
 import { SECTIONS, PIECE_SIZE } from "../data/puzzleData.js";
 import {
   buildPuzzlePieces,
@@ -78,7 +79,7 @@ export function usePuzzleEngine() {
   // justSnapped: set to pieceId when a snap occurs, cleared after the click event fires
   const [justSnapped, setJustSnapped] = useState(null);
   const [completedSections, setCompletedSections] = useState(() => new Set());
-  const prevCompletedRef = useRef(new Set());
+  const releaseTimerRef = useRef(null);
 
   useEffect(() => {
     savePieces(pieces);
@@ -109,19 +110,6 @@ export function usePuzzleEngine() {
 
     setCompletedSections(nextCompleted);
   }, [pieces]);
-
-  useEffect(() => {
-    const prev = prevCompletedRef.current;
-
-    completedSections.forEach((id) => {
-      if (!prev.has(id)) {
-        // newly completed section
-        console.log("NEW SECTION COMPLETED:", id);
-      }
-    });
-
-    prevCompletedRef.current = new Set(completedSections);
-  }, [completedSections]);
 
   // Clear justSnapped after one event loop tick - enough for the click to read it
   useEffect(() => {
@@ -186,11 +174,15 @@ export function usePuzzleEngine() {
   }, [dragging]);
 
   const resetPuzzle = useCallback(() => {
+    clearTimeout(releaseTimerRef.current);
     localStorage.removeItem(STORAGE_KEY);
+    resetPieceLayout();
+    setMode("interactive"); // a scattered board is only solvable in play mode
     setPieces(buildPuzzlePieces());
   }, []);
 
   const switchToNonInteractive = useCallback(() => {
+    clearTimeout(releaseTimerRef.current);
     setMode("noninteractive");
     setDragging(null);
     setPieces((prev) => homePiecePositions(prev));
@@ -203,7 +195,8 @@ export function usePuzzleEngine() {
     // Step 1: move pieces to their new scattered positions, keeping connected:true so transition fires
     setPieces((prev) => shufflePiecePositions(prev));
     // Step 2: after animation, mark free pieces as disconnected so they're draggable
-    setTimeout(() => {
+    clearTimeout(releaseTimerRef.current);
+    releaseTimerRef.current = setTimeout(() => {
       setPieces((prev) =>
         prev.map((p) => (p.locked ? p : { ...p, connected: false })),
       );

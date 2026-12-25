@@ -4,7 +4,7 @@ import HUD from "./components/HUD.jsx";
 import SectionComplete from "./components/SectionComplete.jsx";
 import { usePuzzleEngine } from "./hooks/usePuzzleEngine.js";
 import { useViewport } from "./hooks/useViewport.js";
-import { SECTIONS } from "./data/puzzleData.js";
+import { SECTIONS, SECTION_TEMPLATES } from "./data/puzzleData.js";
 import { getSectionLayout } from "./puzzle/puzzleLayout.js";
 import "./styles/App.module.css";
 import DetailOverlay from "./components/overlays/DetailOverlay.jsx";
@@ -42,9 +42,12 @@ export default function App() {
 
       if (!wasCompleted) {
         const slot = layout[layoutId];
-        const section = slot ? SECTIONS[slot.layoutId] : null;
+        const section = slot
+          ? (SECTIONS[slot.sectionId] ?? SECTION_TEMPLATES[slot.sectionId])
+          : null;
 
-        if (section) {
+        // View mode assembles the puzzle itself, so that isn't an achievement
+        if (section && mode === "interactive") {
           setAchievement({
             id: layoutId,
             label: section.label,
@@ -54,12 +57,10 @@ export default function App() {
     }
 
     prevCompleted.current = new Set(completedSections);
-  }, [completedSections]);
+  }, [completedSections, mode]);
 
   const handlePieceClick = useCallback(
     (piece) => {
-      console.log("clicked piece:", piece);
-
       // NAVIGATION FIRST
       if (piece.linksTo) {
         const layout = getSectionLayout();
@@ -105,8 +106,6 @@ export default function App() {
         onPieceClick={handlePieceClick}
         completedSections={completedSections}
         mode={mode}
-        onSwitchtoInteractive={switchToInteractive}
-        onSwitchtoNonInteractive={switchToNonInteractive}
       />
       <HUD
         currentSection={viewport.currentSection}
@@ -125,6 +124,7 @@ export default function App() {
       <OverlayManager overlay={overlay} setOverlay={setOverlay} />
       {achievement && (
         <SectionComplete
+          key={achievement.id}
           sectionLabel={achievement.label}
           onDone={() => setAchievement(null)}
         />

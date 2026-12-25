@@ -31,6 +31,7 @@ export default function PuzzleBoard({
   viewport,
   onPieceClick,
   completedSections,
+  mode,
 }) {
   const boardRef = useRef(null);
   const [focusedPieceId, setFocusedPieceId] = useState(null);
@@ -136,24 +137,6 @@ export default function PuzzleBoard({
               left: true,
             };
 
-            // DEBUG
-            if (
-              piece.type !== "plain" &&
-              (!ownedSides.bottom || !ownedSides.right)
-            ) {
-              console.log(
-                "MISSING SIDE",
-                piece.id,
-                piece.type,
-                piece.locked,
-                piece.connected,
-                ownedSides,
-              );
-            }
-            if (piece.type !== "plain" && !piece.edges) {
-              console.log("NO EDGES", piece.id, piece.type);
-            }
-
             return (
               <PuzzlePiece
                 key={piece.id}
@@ -169,6 +152,7 @@ export default function PuzzleBoard({
                 onPieceClick={onPieceClick}
                 imageUrl={imgs.puzzleImage}
                 ownedSides={ownedSides}
+                mode={mode}
               />
             );
           })}
@@ -209,15 +193,10 @@ export default function PuzzleBoard({
                   top: py,
                   width: w,
                   height: h,
-                  border: `2px solid ${done ? "rgba(90,138,90,0.7)" : "rgba(74,55,40,0.3)"}`,
                 }}
               >
                 <span
-                  className={styles.sectionLabel}
-                  style={{
-                    fontSize: 20,
-                    color: done ? "rgba(90,138,90,0.9)" : "rgba(74,55,40,0.6)",
-                  }}
+                  className={`${styles.sectionLabel} ${done ? styles.sectionDone : ""}`}
                 >
                   {done ? "✓ " : ""}
                   {label}

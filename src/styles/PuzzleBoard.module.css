@@ -23,17 +23,31 @@
   border-radius: 4px;
   box-sizing: border-box;
   cursor: pointer;
+  border: 2px solid rgba(74, 55, 40, 0.45);
+  transition: background 0.2s ease;
 
   display: flex;
   align-items: flex-start;
   padding: 10px 12px;
 }
 
+.sectionOverlay:hover {
+  background: rgba(247, 242, 236, 0.28);
+}
+
 .sectionLabel {
-  font-family: "Patrick Hand", cursive;
-  font-size: 20;
-  text-transform: none;
-  letter-spacing: 0.02em;
-  text-shadow: 0 1px 4px rgba(245, 237, 224, 0.8);
+  font-family: var(--font-hand);
+  font-size: 19px;
+  line-height: 1.2;
+  color: var(--ink-dark);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 2px 2px 0 var(--ink);
+  padding: 2px 10px;
   pointer-events: none;
+}
+
+.sectionDone {
+  color: var(--leaf);
 }

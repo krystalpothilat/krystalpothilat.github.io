@@ -1,0 +1,20 @@
+/* Shared design tokens: ink + paper, with accents picked from the tulip art */
+:root {
+  --ink: #4a3728;
+  --ink-dark: #2e1f14;
+  --ink-soft: #6b4f38;
+  --paper: #f7f2ec;
+  --paper-warm: #f5e8d2;
+  --tan: #c4a98a;
+
+  --leaf: #66763f;
+  --leaf-pale: #e9edd6;
+  --tulip: #c4506a;
+  --tulip-pale: #fbe1e0;
+  --plum: #7b4a8c;
+  --plum-pale: #ecdff0;
+  --danger: #a8483a;
+
+  --font-hand: "Patrick Hand", cursive;
+  --font-body: "Nunito", sans-serif;
+}

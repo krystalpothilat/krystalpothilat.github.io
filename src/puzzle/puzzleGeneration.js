@@ -12,11 +12,13 @@ import {
 
 import {
   shuffle,
-  nub,
   getPieceClipPathFromEdges,
   generateSectionSlots,
+  isImportantType,
 } from "./puzzleUtils.js";
 import { getSectionLayout, getOverrides } from "./puzzleLayout.js";
+
+const SCATTER_ATTEMPTS = 40;
 
 export function generateSectionLayout() {
   const layout = {};
@@ -98,10 +100,18 @@ export function getSectionOverrides(layout) {
         r > 0 && r < SECTION_ROWS - 1 && c > 0 && c < SECTION_COLS - 1,
     );
 
-    const shuffledInterior = shuffle(interiorPositions);
+    // Never put two labelled pieces side by side: each needs its full width
+    // for text (see the outward side tabs in buildPuzzlePieces).
+    const labelPositions = [];
+    interiorPositions.forEach((pos) => {
+      const touchesLabel = labelPositions.some(
+        ({ r, c }) => r === pos.r && Math.abs(c - pos.c) === 1,
+      );
+      if (!touchesLabel) labelPositions.push(pos);
+    });
 
     pieces.forEach((piece, i) => {
-      const { r, c } = shuffledInterior[i];
+      const { r, c } = labelPositions[i];
       overrideMap[`${r},${c}`] = {
         ...overrideMap[`${r},${c}`],
         ...piece,
@@ -161,7 +171,16 @@ export function buildPuzzlePieces() {
               : !edgeMap[`${pc - 1},${pr}`].right;
 
           // RIGHT (only decided here)
-          const rightEdge = isRightBorder ? null : Math.random() < 0.5;
+          // Labelled pieces get outward tabs on both sides so no notch cuts
+          // into their text.
+          const rightNeighbor = overrideMap[`${r},${c + 1}`];
+          const rightEdge = isRightBorder
+            ? null
+            : isImportantType(override.type)
+              ? true
+              : isImportantType(rightNeighbor?.type)
+                ? false
+                : Math.random() < 0.5;
 
           // BOTTOM (only decided here)
           const bottomEdge = isBottomBorder ? null : Math.random() < 0.5;
@@ -177,27 +196,6 @@ export function buildPuzzlePieces() {
           const homeY = pr * PIECE_SIZE;
           const isLocked = override.locked ?? true;
 
-          // positionOffset
-          const margin = PIECE_SIZE * 0.6;
-          const minX = puzzleCol * PIECE_SIZE + margin;
-          const maxX = (puzzleCol + SECTION_COLS - 1) * PIECE_SIZE - margin;
-          const minY = puzzleRow * PIECE_SIZE + margin;
-          const maxY = (puzzleRow + SECTION_ROWS - 1) * PIECE_SIZE - margin;
-
-          const maxOffset = PIECE_SIZE * 4;
-          const positionOffsetX = isLocked
-            ? homeX
-            : Math.min(
-                maxX,
-                Math.max(minX, homeX + (Math.random() - 0.5) * maxOffset),
-              );
-          const positionOffsetY = isLocked
-            ? homeY
-            : Math.min(
-                maxY,
-                Math.max(minY, homeY + (Math.random() - 0.5) * maxOffset),
-              );
-
           pieces.push({
             id: `piece_${pc}_${pr}`,
             puzzleCol: pc,
@@ -206,8 +204,8 @@ export function buildPuzzlePieces() {
             sectionId,
             homeX,
             homeY,
-            x: positionOffsetX,
-            y: positionOffsetY,
+            x: homeX,
+            y: homeY,
             locked: isLocked,
             connected: isLocked,
             type: override.type || "plain",
@@ -226,41 +224,63 @@ export function buildPuzzlePieces() {
       }
     });
 
-  return pieces;
+  return scatterLoosePieces(pieces, layout);
 }
 
-// Scatter free pieces within their section bounds.
-// Operates on already-built pieces so section placement stays unchanged.
-export function shufflePiecePositions(pieces) {
-  const layout = getSectionLayout();
+// Move every loose piece to a random spot near its home, inside its section.
+// Labelled pieces are navigation, so loose pieces are kept off them.
+function scatterLoosePieces(pieces, layout) {
+  const labelSpots = pieces.filter((p) => p.locked && isImportantType(p.type));
+  const scattered = new Map();
 
-  return pieces.map((piece) => {
-    if (piece.locked) return piece; // locked pieces always stay home
-
+  const scatter = (piece) => {
     const slot = layout[piece.layoutId];
-    if (!slot) return piece;
-
-    const { homeX, homeY } = piece;
     const margin = PIECE_SIZE * 0.6;
-    const minX = slot.col * PIECE_SIZE + margin;
-    const maxX = (slot.col + SECTION_COLS - 1) * PIECE_SIZE - margin;
-    const minY = slot.row * PIECE_SIZE + margin;
-    const maxY = (slot.row + SECTION_ROWS - 1) * PIECE_SIZE - margin;
     const maxOffset = PIECE_SIZE * 4;
+    const jitter = (home, start, count) =>
+      Math.min(
+        (start + count - 1) * PIECE_SIZE - margin,
+        Math.max(
+          start * PIECE_SIZE + margin,
+          home + (Math.random() - 0.5) * maxOffset,
+        ),
+      );
 
-    return {
-      ...piece,
-      x: Math.min(
-        maxX,
-        Math.max(minX, piece.x + (Math.random() - 0.5) * maxOffset),
-      ),
-      y: Math.min(
-        maxY,
-        Math.max(minY, piece.y + (Math.random() - 0.5) * maxOffset),
-      ),
-      // keep connected:true so PuzzlePiece's isSnapped transition animates the move
-    };
+    // Take the first clear spot, or the clearest one found
+    let best = null;
+    for (let i = 0; i < SCATTER_ATTEMPTS; i++) {
+      const x = jitter(piece.homeX, slot.col, SECTION_COLS);
+      const y = jitter(piece.homeY, slot.row, SECTION_ROWS);
+      const clearance = Math.min(
+        ...labelSpots.map((s) =>
+          Math.max(Math.abs(s.x - x), Math.abs(s.y - y)),
+        ),
+      );
+      if (!best || clearance > best.clearance) best = { x, y, clearance };
+      if (clearance >= PIECE_SIZE) break;
+    }
+    return { ...piece, x: best.x, y: best.y };
+  };
+
+  // Labelled pieces settle first so plain ones can avoid them
+  const loose = pieces.filter((p) => !p.locked);
+  const isLabelled = (p) => isImportantType(p.type);
+  loose.filter(isLabelled).forEach((piece) => {
+    const placed = scatter(piece);
+    labelSpots.push(placed);
+    scattered.set(piece.id, placed);
   });
+  loose
+    .filter((p) => !isLabelled(p))
+    .forEach((piece) => scattered.set(piece.id, scatter(piece)));
+
+  return pieces.map((p) => scattered.get(p.id) ?? p);
+}
+
+// Re-scatter an already-built board. `connected` is left alone so
+// PuzzlePiece's snap transition animates the move.
+export function shufflePiecePositions(pieces) {
+  return scatterLoosePieces(pieces, getSectionLayout());
 }
 
 // Send every piece to homeX/homeY and mark all as locked.

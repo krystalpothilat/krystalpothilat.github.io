@@ -28,7 +28,10 @@ const CH = () => (typeof window !== "undefined" ? window.innerHeight : 700);
 //   translate.y = screenCenterY - (puzzleY + sectionH/2) * scale
 
 const SECTION_PAD = 0.82;
-const PUZZLE_PAD = 0.94;
+const PUZZLE_PAD = 0.98;
+// Space kept clear for the top bar and the bottom hint in the full-puzzle view
+const HUD_TOP = 64;
+const HUD_BOTTOM = 60;
 
 function computeSectionView(sectionId) {
   const layout = getSectionLayout();
@@ -71,14 +74,14 @@ function computeSectionView(sectionId) {
 function computePuzzleView() {
   const puzzleW = PUZZLE_COLS * PIECE_SIZE;
   const puzzleH = PUZZLE_ROWS * PIECE_SIZE;
-  const { vw, vh } = getVirtualViewport();
+  const availableH = CH() - HUD_TOP - HUD_BOTTOM;
 
-  const scale = Math.min(vw / puzzleW, vh / puzzleH) * PUZZLE_PAD;
+  const scale = Math.min(CW() / puzzleW, availableH / puzzleH) * PUZZLE_PAD;
   return {
     scale,
     translate: {
       x: CW() / 2 - (puzzleW / 2) * scale,
-      y: CH() / 2 - (puzzleH / 2) * scale,
+      y: HUD_TOP + availableH / 2 - (puzzleH / 2) * scale,
     },
   };
 }

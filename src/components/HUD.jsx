@@ -24,101 +24,78 @@ export default function HUD({
     <>
       <div className={styles.topBar}>
         <div className={styles.sectionName}>
-          {isZoomedOut ? "Puzzle View" : section?.label || ""}
+          {isZoomedOut ? "Puzzle View" : section?.label || "Puzzle Zone"}
         </div>
 
         <div className={styles.controls}>
           <div
-            className={styles.completionPill}
-            style={{
-              color: pct === 100 ? "rgba(80,200,120,0.9)" : "#6b4f38",
-              border: `1px solid ${pct === 100 ? "rgba(80,200,120,0.4)" : "rgba(255,255,255,0.1)"}`,
-            }}
+            className={`${styles.completionPill} ${pct === 100 ? styles.complete : ""}`}
           >
             {pct === 100 ? "Puzzle Complete!" : `${pct}% solved`}
           </div>
 
+          <div className={styles.modeSwitch} role="group" aria-label="Mode">
+            <button
+              onClick={onSwitchToInteractive}
+              disabled={mode === "interactive"}
+              aria-pressed={mode === "interactive"}
+              title="Solve the puzzle yourself"
+            >
+              Play
+            </button>
+            <button
+              onClick={onSwitchToNonInteractive}
+              disabled={mode === "noninteractive"}
+              aria-pressed={mode === "noninteractive"}
+              title="See the finished puzzle and just browse"
+            >
+              View
+            </button>
+          </div>
+
           <button
             onClick={isZoomedOut ? () => onNavigate(currentSection) : onZoomOut}
-            className={styles.zoomButton}
+            className={styles.button}
             title={isZoomedOut ? "Zoom back in" : "See full puzzle"}
           >
-            {isZoomedOut ? "⊙ Zoom In" : "⊕ Full Puzzle"}
+            {isZoomedOut ? "Zoom In" : "Full Puzzle"}
           </button>
           <button
             onClick={() => setShowLabels((prev) => !prev)}
-            className={styles.resetButton}
-            title="Toggle Labels"
+            className={styles.button}
+            title="Toggle labels"
           >
             {showLabels ? "Hide Labels" : "Show Labels"}
           </button>
           <button
-            onClick={
-              mode === "interactive"
-                ? onSwitchToNonInteractive
-                : onSwitchToInteractive
-            }
-            className={styles.resetButton}
-            title="Toggle interactive mode"
-          >
-            {mode === "interactive" ? "⊘ View Mode" : "✎ Play Mode"}
-          </button>
-          <button
             onClick={onReset}
-            className={`${styles.resetButton}`}
-            title="Reset - positionOffset all pieces back"
+            className={`${styles.button} ${styles.danger}`}
+            title="Scatter the pieces and start over"
           >
-            ↺ Reset
+            Reset
           </button>
 
           <div className={styles.menuContainer}>
             <button
               onClick={() => setShowMenu((v) => !v)}
-              className={styles.menuButton}
+              className={styles.button}
+              aria-expanded={showMenu}
             >
-              ⋯
+              Sections ▾
             </button>
             {showMenu && (
               <div className={styles.menuDropdown}>
-                <MenuSection label="Navigate">
-                  {Object.values(SECTIONS)
-                    .filter((s) => !s.sectionId.includes("puzzleZone"))
-                    .map((s) => (
-                      <MenuItem
-                        key={s.sectionId}
-                        label={s.label}
-                        done={completedSections.has(s.sectionId)}
-                        onClick={() => {
-                          onNavigate(s.sectionId);
-                          setShowMenu(false);
-                        }}
-                      />
-                    ))}
-                </MenuSection>
-                <div
-                  style={{
-                    height: 1,
-                    background: "rgba(255,255,255,0.08)",
-                    margin: "4px 0",
-                  }}
-                />
-                <MenuSection label="Puzzle">
-                  {/* <MenuItem
-                    label="🔓 Unlock all pieces"
-                    onClick={() => {
-                      onUnlockAll();
-                      setShowMenu(false);
-                    }}
-                  /> */}
+                {Object.values(SECTIONS).map((s) => (
                   <MenuItem
-                    label="↺ Reset puzzle"
+                    key={s.sectionId}
+                    label={s.label}
+                    done={completedSections.has(s.sectionId)}
                     onClick={() => {
-                      onReset();
+                      onNavigate(s.sectionId);
                       setShowMenu(false);
                     }}
-                    danger
                   />
-                </MenuSection>
+                ))}
               </div>
             )}
           </div>
@@ -127,14 +104,8 @@ export default function HUD({
 
       <div className={styles.bottomBar}>
         <div
-          className={styles.bottomBarFill}
-          style={{
-            width: `${pct}%`,
-            background:
-              pct === 100
-                ? "linear-gradient(90deg, #50C878, #00CED1)"
-                : "linear-gradient(90deg, #4A90E2, #7B68EE)",
-          }}
+          className={`${styles.bottomBarFill} ${pct === 100 ? styles.complete : ""}`}
+          style={{ width: `${pct}%` }}
         />
       </div>
 
@@ -149,30 +120,13 @@ export default function HUD({
   );
 }
 
-function MenuSection({ label, children }) {
-  return (
-    <div className={styles.menuSection}>
-      <div className={styles.menuSectionLabel}>{label}</div>
-      {children}
-    </div>
-  );
-}
-
-function MenuItem({ label, onClick, done, danger }) {
-  const classNames = [styles.menuItem];
-  if (done) classNames.push(styles.done);
-  if (danger) classNames.push(styles.danger);
-
+function MenuItem({ label, onClick, done }) {
   return (
     <button
       onClick={onClick}
-      className={classNames.join(" ")}
-      onMouseEnter={(e) =>
-        (e.currentTarget.style.background = "rgba(255,255,255,0.05)")
-      }
-      onMouseLeave={(e) => (e.currentTarget.style.background = "none")}
+      className={`${styles.menuItem} ${done ? styles.done : ""}`}
     >
-      {done && <span style={{ fontSize: 10 }}>✓</span>}
+      {done && <span>✓</span>}
       {label}
     </button>
   );

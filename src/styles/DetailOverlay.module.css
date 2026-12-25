@@ -51,7 +51,7 @@
 
   width: 65vw;
 
-  height: 70vh;
+  max-height: 78vh;
 
   /* more breathing room inside */
   padding: 56px 64px 48px;
@@ -166,6 +166,9 @@
 .tag {
   font-family: "Patrick Hand", cursive;
   font-size: 15px;
+  color: var(--ink-dark);
+  background: var(--leaf-pale);
+  border: 1.5px solid var(--leaf);
   border-radius: 4px;
   padding: 3px 10px;
 }

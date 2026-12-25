@@ -1,68 +1,142 @@
+/* ─── Piece colours by what the piece does ─────────────────────── */
+.piece {
+  --piece-fill: var(--paper);
+  --piece-rim: transparent;
+}
+
+.piece[data-kind="nav"] {
+  --piece-fill: var(--leaf-pale);
+  --piece-rim: var(--leaf);
+}
+
+.piece[data-kind="entry"] {
+  --piece-fill: var(--tulip-pale);
+  --piece-rim: var(--tulip);
+}
+
+.piece[data-kind="me"] {
+  --piece-fill: var(--plum-pale);
+  --piece-rim: var(--plum);
+}
+
+/* ─── Face: artwork + label, lifted together on hover ──────────── */
+.face {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+}
+
+.clickable {
+  outline: none;
+}
+
+.clickable:hover,
+.clickable:focus-visible {
+  /* beats the inline stacking order so the lifted piece is never covered */
+  z-index: 9600 !important;
+}
+
+.clickable:hover .face,
+.clickable:focus-visible .face {
+  transform: translate(-4px, -6px);
+  filter: drop-shadow(7px 9px 0 var(--ink));
+}
+
+.clickable:active .face {
+  transform: translate(-1px, -2px);
+  filter: drop-shadow(2px 3px 0 var(--ink));
+}
+
+/* ─── Coloured-pencil rim on labelled pieces; the art stays visible ─ */
+.rim {
+  fill: none;
+  stroke: var(--piece-rim);
+  /* half is clipped away, leaving an inner rim */
+  stroke-width: 14;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition:
+    stroke-opacity 0.35s ease,
+    stroke-width 0.35s ease;
+}
+
+/* ─── Labels ───────────────────────────────────────────────────── */
 .labelContainer {
   position: absolute;
   inset: 0;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
-  padding: 10px;
+  padding: 2px;
   text-align: center;
-
   pointer-events: none;
 }
 
+/* Small paper tag: just enough backing to read the words over the art */
+.labelTag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* stays inside the rim and clear of the top/bottom notches */
+  max-width: 178px;
+  padding: 1px 4px 3px;
+  border-radius: 5px;
+  background: var(--piece-fill);
+}
+
 .labelText {
-  color: #3a2a1d;
-  font-family: "Patrick Hand", cursive;
+  color: var(--ink-dark);
+  font-family: var(--font-hand);
+  font-size: 36px;
   font-weight: 400;
+  line-height: 1.1;
+}
 
-  line-height: 1.2;
-  letter-spacing: 0.01em;
+.labelLong {
+  font-size: 28px;
+  line-height: 1;
+}
 
-  z-index: 1;
+.labelExtraLong {
+  font-size: 24px;
+  line-height: 1;
+}
+
+/* Name over job title: hug the title instead of filling the piece */
+.piece[data-kind="me"] .labelTag {
+  width: min-content;
+  padding-bottom: 1px;
+}
+
+.piece[data-kind="me"] .labelText {
+  font-size: 34px;
+  line-height: 1;
+}
+
+.piece[data-kind="me"] .sublabelText {
+  font-size: 18px;
 }
 
 .sublabelText {
-  font-family: "Nunito", sans-serif;
-  font-style: italic;
-  font-size: 20px;
-  font-weight: 300;
-
-  color: #3a2a1d;
-
-  margin-top: 4px;
-  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-size: 17px;
+  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-top: 1px;
 }
 
-/* link text match
-
-/* Smooth border transitions for puzzle pieces */
-path {
-  transition:
-    stroke 0.35s ease,
-    stroke-width 0.35s ease,
-    opacity 0.35s ease;
-}
-
-/* Pulsing glow border for important pieces */
-.glowPulse {
-  animation: glowPulse 2.4s ease-in-out infinite;
-  /* stroke color set inline per piece group */
-}
-
-@keyframes glowPulse {
-  0% {
-    opacity: 0.15;
-    filter: blur(2px);
-  }
-  50% {
-    opacity: 0.85;
-    filter: blur(0.5px);
-  }
-  100% {
-    opacity: 0.15;
-    filter: blur(2px);
+@media (prefers-reduced-motion: reduce) {
+  .face {
+    transition: none;
   }
 }

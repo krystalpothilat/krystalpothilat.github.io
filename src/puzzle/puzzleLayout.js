@@ -21,6 +21,12 @@ export function getOverrides(layout) {
   return cachedOverrides;
 }
 
+// Deal labelled and loose pieces to new spots, leaving the sections in place
+// so the current view stays valid.
+export function resetPieceLayout() {
+  cachedOverrides = null;
+}
+
 export function resetSectionLayout() {
   cachedLayout = null;
   cachedOverrides = null;

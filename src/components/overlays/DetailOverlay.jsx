@@ -22,16 +22,6 @@ export default function DetailOverlay({ detailsId, section, onClose }) {
 
   if (!detail) return null;
 
-  const tagColors = [
-    "#4A90E2",
-    "#7B68EE",
-    "#50C878",
-    "#FF6B6B",
-    "#FFD700",
-    "#FF8C00",
-    "#00CED1",
-  ];
-
   return (
     <div
       className={`${styles.overlay} ${isClosing ? styles.fadeOut : ""}`}
@@ -180,16 +170,8 @@ export default function DetailOverlay({ detailsId, section, onClose }) {
 
             {detail.tags && (
               <div className={styles.tags}>
-                {detail.tags.map((tag, i) => (
-                  <span
-                    key={tag}
-                    className={styles.tag}
-                    style={{
-                      color: tagColors[i % 7],
-                      background: `${tagColors[i % 7]}18`,
-                      border: `1px solid ${tagColors[i % 7]}40`,
-                    }}
-                  >
+                {detail.tags.map((tag) => (
+                  <span key={tag} className={styles.tag}>
                     {tag}
                   </span>
                 ))}

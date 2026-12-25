@@ -34,7 +34,7 @@ export default function ComingSoon({ data, onClose }) {
 
         {/* TEXT ONLY CONTENT */}
         <div className={styles.content}>
-          <h2 className={styles.title}>Coming soon!</h2>
+          <h2 className={styles.headerTitle}>Coming soon!</h2>
         </div>
       </div>
     </div>

@@ -13,28 +13,25 @@ import {
 
 import styles from "../styles/PuzzlePiece.module.css";
 
-function getGroup(type) {
-  if (type === "nav" || type === "section-header") {
-    return "nav";
-  }
-
+// What a labelled piece does, which decides its colour (see PuzzlePiece.module.css)
+function getKind(type) {
+  if (type === "nav") return "nav";
+  if (type === "me") return "me";
   if (type === "project" || type === "job" || type === "extracurricular") {
-    return "piece";
+    return "entry";
   }
-
-  if (type === "me") {
-    return "me";
-  }
-
-  return "plain";
+  return "header";
 }
 
-const LABEL_GLOW = {
-  nav: "rgba(255, 215, 0, 0.9)", // gold
-  piece: "rgba(120, 180, 255, 0.85)", // blue
-  plain: "rgba(0,0,0,0)", // none
-  me: "rgba(188, 56, 245, 0.9)", // purple
-};
+const LONG_LABEL = 14;
+const EXTRA_LONG_LABEL = 20;
+
+function getLabelSizeClass(type, label) {
+  if (type === "me") return ""; // sized by its own rule
+  if (label.length > EXTRA_LONG_LABEL) return styles.labelExtraLong;
+  if (label.length > LONG_LABEL) return styles.labelLong;
+  return "";
+}
 
 function getPieceRotation(id) {
   const hash = id.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
@@ -71,8 +68,11 @@ export default function PuzzlePiece({
   const isMovable = !locked && !connected;
   const isSnapped = connected && !locked;
   const [snapLocked, setSnapLocked] = useState(false);
-  const group = getGroup(type);
-  const glowColor = LABEL_GLOW[group] || "rgba(255, 255, 255, 0.6)";
+  const isLabelled = showLabels && isImportant;
+  const isClickable =
+    isLabelled &&
+    (isInActiveSection || isZoomedOut) &&
+    Boolean(piece.linksTo || piece.status);
   const rotation = useMemo(
     () => (isMovable ? getPieceRotation(id) : 0),
     [id, isMovable],
@@ -119,19 +119,15 @@ export default function PuzzlePiece({
         ? "drop-shadow(0 1px 2px rgba(74,55,40,0.15))"
         : "none";
 
-  const glow = isImportant
-    ? "drop-shadow(0 0 6px rgba(255, 215, 0, 0.8))"
-    : "none";
-
   const left = locked || connected ? Math.round(x) : x;
   const top = locked || connected ? Math.round(y) : y;
 
   const handleMouseDown = useCallback(
     (e) => {
+      movedRef.current = false;
       if (isInactive || mode === "noninteractive") return;
       e.preventDefault();
 
-      movedRef.current = false;
       startPosRef.current = { x: e.clientX, y: e.clientY };
 
       const onMove = (ev) => {
@@ -153,7 +149,7 @@ export default function PuzzlePiece({
 
       onMouseDown(id, e.clientX, e.clientY);
     },
-    [id, onMouseDown, mode],
+    [id, onMouseDown, mode, isInactive],
   );
 
   const handleTouchStart = useCallback(
@@ -161,7 +157,7 @@ export default function PuzzlePiece({
       if (!isMovable || isInactive || mode === "noninteractive") return;
       onTouchStart(id, e.touches[0].clientX, e.touches[0].clientY);
     },
-    [isMovable, id, onTouchStart, mode],
+    [isMovable, id, onTouchStart, mode, isInactive],
   );
 
   const handleClick = useCallback(
@@ -179,6 +175,12 @@ export default function PuzzlePiece({
     [piece, onPieceClick, isDragging, id, setFocusedPieceId, showLabels],
   );
 
+  const handleKeyDown = (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    onPieceClick?.(piece);
+  };
+
   useEffect(() => {
     if (isSnapped) {
       const t = setTimeout(() => {
@@ -192,6 +194,11 @@ export default function PuzzlePiece({
   }, [isSnapped]);
   return (
     <div
+      className={`${styles.piece} ${isClickable ? styles.clickable : ""}`}
+      data-kind={getKind(type)}
+      role={isClickable ? "button" : undefined}
+      tabIndex={isClickable && !isZoomedOut ? 0 : undefined}
+      onKeyDown={isClickable ? handleKeyDown : undefined}
       style={{
         position: "absolute",
         left,
@@ -200,17 +207,12 @@ export default function PuzzlePiece({
         height: S,
         overflow: "visible",
         zIndex,
-        opacity: isZoomedOut ? 1 : isInactive ? 0.75 : 1,
-        cursor:
-          mode === "noninteractive"
-            ? piece.linksTo || piece.detailsId
-              ? "pointer"
-              : "default"
-            : isMovable
-              ? "grab"
-              : piece.linksTo || piece.detailsId
-                ? "pointer"
-                : "default",
+        opacity: isZoomedOut ? 1 : isInactive ? 0.6 : 1,
+        cursor: isClickable
+          ? "pointer"
+          : isMovable && mode === "interactive"
+            ? "grab"
+            : "default",
         transform: isMovable
           ? `rotate(${isDragging ? 0 : rotation}deg) scale(${isDragging ? 1.05 : 1})`
           : "none",
@@ -223,7 +225,7 @@ export default function PuzzlePiece({
         filter: isZoomedOut
           ? "none"
           : isInactive
-            ? "grayscale(1) brightness(0.92) contrast(0.95)"
+            ? "sepia(0.3) saturate(0.5) brightness(1.03)"
             : dropShadow,
         userSelect: "none",
         WebkitUserSelect: "none",
@@ -232,112 +234,76 @@ export default function PuzzlePiece({
       onTouchStart={handleTouchStart}
       onClick={handleClick}
     >
-      <svg
-        width={S + PAD * 2}
-        height={S + PAD * 2}
-        style={{
-          position: "absolute",
-          left: -PAD,
-          top: -PAD,
-          overflow: "visible",
-          pointerEvents: "none",
-        }}
-        viewBox={`${-PAD} ${-PAD} ${S + PAD * 2} ${S + PAD * 2}`}
-      >
-        <defs>
-          <clipPath id={`clip_${id}`}>
-            <path d={clipPath} />
-          </clipPath>
-        </defs>
+      <div className={styles.face}>
+        <svg
+          width={S + PAD * 2}
+          height={S + PAD * 2}
+          style={{
+            position: "absolute",
+            left: -PAD,
+            top: -PAD,
+            overflow: "visible",
+            pointerEvents: "none",
+          }}
+          viewBox={`${-PAD} ${-PAD} ${S + PAD * 2} ${S + PAD * 2}`}
+        >
+          <defs>
+            <clipPath id={`clip_${id}`}>
+              <path d={clipPath} />
+            </clipPath>
+          </defs>
 
-        <image
-          href={imageUrl}
-          x={bgX}
-          y={bgY}
-          width={IMG_W}
-          height={IMG_H}
-          clipPath={`url(#clip_${id})`}
-          preserveAspectRatio="none"
-        />
-        {/* Render only the sides this piece owns based on neighbor state.
+          <image
+            href={imageUrl}
+            x={bgX}
+            y={bgY}
+            width={IMG_W}
+            height={IMG_H}
+            clipPath={`url(#clip_${id})`}
+            preserveAspectRatio="none"
+          />
+
+          {isLabelled && (
+            <path
+              d={clipPath}
+              clipPath={`url(#clip_${id})`}
+              className={styles.rim}
+            />
+          )}
+
+          {/* Render only the sides this piece owns based on neighbor state.
             Floating + important pieces always get all 4.
             Connected normal pieces: top+left by default, bottom+right only
             when the neighbor on that side is absent or at puzzle border. */}
-        {["top", "right", "bottom", "left"].map((side) => {
-          if (!ownedSides[side]) return null;
-          const d = getPieceSideStrokePath(
-            S,
-            piece.edges ?? { top: null, right: null, bottom: null, left: null },
-            side,
-          );
-          return (
-            <g key={side}>
-              {/* Base ink stroke */}
+          {["top", "right", "bottom", "left"].map((side) =>
+            ownedSides[side] ? (
               <path
-                d={d}
-                fill="none"
-                stroke={
-                  isMovable ? "rgba(74,55,40,0.85)" : "rgba(74,55,40,0.35)"
-                }
-                strokeWidth={isImportant ? 3 : isMovable ? 3 : 1.5}
-                strokeLinejoin="round"
-                strokeLinecap="round"
+                key={side}
+                d={getPieceSideStrokePath(S, piece.edges, side)}
+                className={styles.edge}
+                strokeOpacity={isMovable || isLabelled ? 0.85 : 0.35}
+                strokeWidth={isMovable || isLabelled ? 3 : 1.5}
               />
-              {/* Glow pulse — only for important pieces */}
-              {showLabels && isImportant && (
-                <path
-                  d={d}
-                  fill="none"
-                  stroke={glowColor}
-                  strokeWidth={5}
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  className={styles.glowPulse}
-                />
-              )}
-            </g>
-          );
-        })}
-      </svg>
-
-      {showLabels && label && type !== "plain" && (
-        <div className={styles.labelContainer} style={{ zIndex: 100000 }}>
-          <span
-            className={styles.labelText}
-            style={{
-              fontSize:
-                type === "title" || type === "me"
-                  ? "40px"
-                  : type === "section-header"
-                    ? "40px"
-                    : "35px",
-
-              textShadow: `
-      0 0 8px ${glowColor},
-      0 0 18px ${glowColor},
-      0 0 32px ${glowColor},
-      0 0 48px ${glowColor}
-    `,
-            }}
-          >
-            {label}
-          </span>
-          {sublabel && (
-            <span
-              className={styles.sublabelText}
-              style={{
-                textShadow: `
-        0 0 6px ${glowColor},
-        0 0 14px ${glowColor},
-        0 0 24px ${glowColor}
-      `,
-              }}
-            >
-              {sublabel}
-            </span>
+            ) : null,
           )}
-        </div>
-      )}
+        </svg>
+
+        {/* Too small to read in the full-puzzle view, where sections are tagged */}
+        {isLabelled && !isZoomedOut && label && (
+          <div className={styles.labelContainer}>
+            <div className={styles.labelTag}>
+              <span
+                className={`${styles.labelText} ${getLabelSizeClass(type, label)}`}
+              >
+                {label}
+              </span>
+              {sublabel && (
+                <span className={styles.sublabelText}>{sublabel}</span>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

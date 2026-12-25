@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
+import "./styles/tokens.css";
 
 // Global styles
 const style = document.createElement("style");
@@ -27,17 +28,6 @@ style.textContent = `
   body.is-dragging {
     cursor: grabbing !important;
     user-select: none;
-  }
-
-  /* Piece glow pulse */
-  @keyframes pulse {
-    0%, 100% { opacity: 0.8; transform: scale(1); }
-    50%       { opacity: 1;   transform: scale(1.4); }
-  }
-
-  @keyframes pulseDot {
-    0%, 100% { opacity: 0.7; transform: scale(1); }
-    50%       { opacity: 1;   transform: scale(1.5); }
   }
 
   /* Detail modal fade in */

@@ -170,7 +170,7 @@ function isConnected(piece) {
 //   floating/movable piece  → draws all 4 always
 //   important piece         → draws all 4 always
 //   normal piece next to an important neighbor → suppress that shared side
-//     (the important piece owns it with its glow border)
+//     (the important piece draws the full outline)
 export function computeOwnedSides(pieces, puzzleCols, puzzleRows) {
   const grid = new Map();
   pieces.forEach((p) => grid.set(`${p.puzzleCol},${p.puzzleRow}`, p));
@@ -217,8 +217,7 @@ export function computeOwnedSides(pieces, puzzleCols, puzzleRows) {
     const isRightBorder = pc === puzzleCols - 1;
 
     // Helper: should this piece draw the side toward `neighbor`?
-    // - Always draw if neighbor is important (suppress would hide the glow — important owns it, we defer)
-    //   Wait, actually we SUPPRESS when neighbor is important (they draw it with glow)
+    // - Suppress if neighbor is important (it draws its own full outline)
     // - Always draw if no neighbor exists in the grid at all (edge piece with no puzzle neighbor)
     // - Draw if neighbor is floating/movable (they're gone, we fill the gap)
     // - State 3: puzzle border → always draw

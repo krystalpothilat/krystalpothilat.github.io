@@ -23,13 +23,15 @@
 
 /* ─── Section Name ─────────────────────────────────────────────── */
 .sectionName {
-  pointer-events: auto;
-  font-family: "Patrick Hand", cursive;
-  font-size: 25px;
-  font-weight: 400;
-  color: #6b4f38;
-  letter-spacing: 0.03em;
-  text-transform: none;
+  font-family: var(--font-hand);
+  font-size: 23px;
+  line-height: 1.2;
+  color: var(--ink-dark);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--ink);
+  padding: 2px 16px;
 }
 
 /* ─── Controls row ─────────────────────────────────────────────── */
@@ -42,56 +44,87 @@
 
 /* ─── Completion pill ──────────────────────────────────────────── */
 .completionPill {
-  font-family: "Patrick Hand", cursive;
+  font-family: var(--font-hand);
   font-size: 16px;
-  color: #6b4f38;
-  background: rgba(245, 232, 210, 0.7);
-  border: 1.5px solid #6b4f38;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1.5px solid var(--tan);
   border-radius: 20px;
   padding: 3px 12px;
-  transition: all 0.4s;
 }
 
-/* ─── Shared button base ───────────────────────────────────────── */
-.zoomButton,
-.resetButton,
-.menuButton,
-.menuItem {
-  font-family: "Patrick Hand", cursive;
+.completionPill.complete {
+  color: var(--leaf);
+  border-color: var(--leaf);
+}
+
+/* ─── Buttons ──────────────────────────────────────────────────── */
+.button,
+.modeSwitch {
+  font-family: var(--font-hand);
   font-size: 16px;
-  cursor: pointer;
-  transition: all 0.2s;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
   border-radius: 6px;
-}
-
-.zoomButton,
-.resetButton,
-.menuButton {
-  background: rgba(245, 232, 210, 0.65);
-  border: 1.5px solid #c4a98a;
-  padding: 5px 13px;
-  color: #6b4f38;
   /* Hard offset = hand-drawn button */
-  box-shadow: 2px 2px 0px #c4a98a;
+  box-shadow: 2px 2px 0 var(--ink);
 }
 
-.zoomButton:hover,
-.menuButton:hover {
-  background: rgba(245, 232, 210, 0.95);
-  box-shadow: 1px 1px 0px #c4a98a;
+.button {
+  padding: 5px 13px;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background 0.12s;
+}
+
+.button:hover {
+  background: var(--paper-warm);
+  box-shadow: 1px 1px 0 var(--ink);
   transform: translate(1px, 1px);
 }
 
-.resetButton {
-  color: #b05040;
-  border-color: #d4a090;
-  box-shadow: 2px 2px 0px #d4a090;
+.button:active {
+  box-shadow: none;
+  transform: translate(2px, 2px);
 }
 
-.resetButton:hover {
-  background: rgba(245, 232, 210, 0.95);
-  box-shadow: 1px 1px 0px #d4a090;
-  transform: translate(1px, 1px);
+.button.danger {
+  color: var(--danger);
+}
+
+.button:focus-visible,
+.modeSwitch button:focus-visible,
+.menuItem:focus-visible {
+  outline: 2px solid var(--tulip);
+  outline-offset: 2px;
+}
+
+/* ─── Play / View switch ───────────────────────────────────────── */
+.modeSwitch {
+  display: flex;
+  overflow: hidden;
+}
+
+.modeSwitch button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+
+.modeSwitch button:hover:enabled {
+  background: var(--paper-warm);
+}
+
+.modeSwitch button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  cursor: default;
 }
 
 /* ─── Menu container ───────────────────────────────────────────── */
@@ -115,20 +148,6 @@
     10px 12px 24px rgba(40, 28, 18, 0.15);
 }
 
-/* ─── Menu section ─────────────────────────────────────────────── */
-.menuSection {
-  padding: 8px 0 4px;
-}
-
-.menuSectionLabel {
-  font-family: "Patrick Hand", cursive;
-  font-size: 10px;
-  color: #b09880;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0 14px 6px;
-}
-
 /* ─── Menu items ───────────────────────────────────────────────── */
 .menuItem {
   display: flex;
@@ -139,7 +158,8 @@
   background: none;
   border: none;
   font-family: "Nunito", sans-serif;
-  font-size: 13px;
+  font-size: 15px;
+  cursor: pointer;
   font-weight: 600;
   text-align: left;
   color: #4a3728;
@@ -152,12 +172,8 @@
   background: rgba(196, 169, 138, 0.18);
 }
 
-.menuItem.danger {
-  color: #b05040;
-}
-
 .menuItem.done {
-  color: #5a8a5a;
+  color: var(--leaf);
 }
 
 /* ─── Bottom progress bar ──────────────────────────────────────── */
@@ -166,18 +182,23 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 4px;
-  background: rgba(196, 169, 138, 0.2);
+  height: 6px;
+  background: rgba(196, 169, 138, 0.35);
   z-index: 100;
   pointer-events: none;
 }
 
 .bottomBarFill {
   height: 100%;
+  background: var(--tulip);
   border-radius: 0 3px 3px 0;
   transition:
     width 0.6s ease,
     background 0.4s;
+}
+
+.bottomBarFill.complete {
+  background: var(--leaf);
 }
 
 /* ─── Tooltip ──────────────────────────────────────────────────── */
@@ -188,7 +209,7 @@
   transform: translateX(-50%);
   font-family: "Patrick Hand", cursive;
   font-size: 18px;
-  background: rgba(245, 232, 210, 0.65);
+  background: var(--paper);
   border: 1.5px solid #c4a98a;
   padding: 5px 13px;
   color: #6b4f38;
